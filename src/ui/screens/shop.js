@@ -190,7 +190,7 @@ export function render(app) {
       h('p', { class: 'muted small kind-note' }, kindTag('subscription'), ` ${KINDS.subscription.note}`),
       h('div', { class: 'shop-row' },
         h('div', {}, h('strong', {}, passStatus.active ? (passStatus.autoRenew ? `Active · renews ${longDate(passStatus.renewsOn)}` : `Active · ends ${longDate(passStatus.renewsOn)}`) : `Pup Pass · ${formatUsd(PASS.usd)}/month`),
-          h('p', { class: 'muted small' }, 'Unlimited lives while active, premium rewards on all 20 tiers, the Honor Roll Sash at tier 20.')),
+          h('p', { class: 'muted small' }, 'Unlimited lives while active, premium rewards at the tiers you reach, the Honor Roll Sash at tier 20.')),
         h('button', { class: 'btn secondary', type: 'button', onClick: () => app.go('pass') }, passStatus.active ? 'Manage' : 'See the pass'))) : null;
 
     const lives = backend.lives();

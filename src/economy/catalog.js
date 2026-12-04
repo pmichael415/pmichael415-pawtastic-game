@@ -95,7 +95,7 @@ export const SPENDING_LIMIT = { default: null, min: 1, max: 100 };
 export const PASS = {
   usd: 4.99,
   tiers: 20,
-  pointsPerTier: 100,
+  pointsPerTier: 40, // owner, 19 Nov 2026 (approved in Lovable): 40 points per tier
   points: { first: 20, each: 5, maxLevelsPerDay: 10, minMoves: 5 },
   free: {
     2: { treats: 10 }, 4: { booster: 'shuffle' }, 6: { treats: 10 }, 8: { booster: 'bomb' },

@@ -132,6 +132,28 @@ export function cancelPass(state) {
   state.pass.autoRenew = false;
 }
 
+/**
+ * The hub's calendar preview of this month's track (approved in Lovable, 19 Nov 2026): the New York day, when points
+ * reset (the 1st of next month), days left including today, this month's points, today's points still to earn, and
+ * the highest tier still reachable. Read only: it never changes the pass.
+ */
+export function passPreview(pass, nowMs) {
+  const today = dayKey(nowMs), month = today.slice(0, 7);
+  const [y, m] = month.split('-').map(Number);
+  const resetOn = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
+  const daysLeft = daysBetween(today, resetOn);
+  const cap = PASS.points.maxLevelsPerDay;
+  const perDay = PASS.points.first + (cap - 1) * PASS.points.each;
+  const points = pass && pass.month === month && Number.isFinite(pass.points) ? Math.max(0, pass.points) : 0;
+  // Today's count belongs to this month's track only (a track left from last month counts nothing today).
+  const counted = pass && pass.month === month && pass.countedDay === today && Number.isFinite(pass.countedToday) ? Math.max(0, Math.min(cap, Math.floor(pass.countedToday))) : 0;
+  const remainingToday = counted === 0 ? perDay : (cap - counted) * PASS.points.each;
+  const maxPoints = points + remainingToday + perDay * (daysLeft - 1);
+  const maxTier = Math.min(PASS.tiers, Math.floor(maxPoints / PASS.pointsPerTier));
+  // tier and maxPoints too, so one preview serves both sites (the Graduation site's page reads maxPoints).
+  return { today, resetOn, daysLeft, points, remainingToday, maxTier, tier: Math.min(PASS.tiers, Math.floor(points / PASS.pointsPerTier)), maxPoints };
+}
+
 export function tierReached(state, nowMs) {
   ensureMonth(state, nowMs);
   return Math.min(PASS.tiers, Math.floor(state.pass.points / PASS.pointsPerTier));

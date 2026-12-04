@@ -81,6 +81,10 @@ export function competeTerms(week = playWeek()) {
 
 function questions() {
   return [
+    // Game disclosures (owner, 11 Nov 2026, approved in Lovable).
+    h('h2', {}, 'Game disclosures'),
+    h('p', {}, 'Graduation Day is an entertainment game, not animal-care, veterinary or professional advice. Scores, Treats and items are game mechanics only. ',
+      h('a', { href: 'https://pawtastic-graduation.lovable.app/disclosures', target: '_blank', rel: 'noopener' }, 'Read the game disclosures'), '.'),
     h('h2', {}, 'Questions?'),
     h('p', {}, 'Use Report a problem in the menu, or visit ', h('a', { href: SITE_URL, target: '_blank', rel: 'noopener' }, 'pawtasticacademy.com'), '.'),
   ];

@@ -9,6 +9,15 @@ import { PASS, formatUsd } from '../../economy/catalog.js';
 import { rewardFor } from '../../economy/progression.js';
 import { dayKey, addDays, formatLongDate } from '../../economy/time.js';
 import { showFailure } from '../failure.js';
+
+/** This month's calendar preview (approved in Lovable, 19 Nov 2026): the highest tier still reachable and the reset. */
+function passPreviewNote(pv) {
+  return pv
+    ? h('div', { class: 'stack tight pass-preview-note' },
+      h('p', { class: 'small' }, `This month you can still reach tier ${pv.maxTier} of ${PASS.tiers} \u2014 ${pv.daysLeft} ${pv.daysLeft === 1 ? 'day' : 'days'} left, including today. Paw Points reset ${formatLongDate(pv.resetOn)}.`),
+      h('p', { class: 'small muted' }, "The points calendar resets on the 1st of each month, separately from monthly billing. Premium rewards need the points for that tier and an active pass. Buying the pass doesn't add points or extend the track."))
+    : null;
+}
 import { render as comingSoon } from './coming-soon.js';
 import { realPayments, startCheckout, openPortal, testModeLabel } from '../payments.js';
 import { dogSVG } from '../art.js';
@@ -57,11 +66,12 @@ export function render(app) {
       real ? testModeLabel(app) : h('span', { class: 'demo-label' }, 'Demo — no real charge'),
       h('h2', {}, 'Pup Pass'),
       h('p', { class: 'pass-price' }, `${PRICE} every month until you cancel`),
-      h('p', {}, `Renews ${formatLongDate(renewsOn)}`),
+      real ? h('p', {}, 'Stripe confirms your billing renewal date at checkout.') : h('p', {}, `Renews ${formatLongDate(renewsOn)}`),
       h('ul', { class: 'plain-list' },
         h('li', {}, 'Unlimited lives'),
-        h('li', {}, 'Premium rewards on all 20 tiers'),
+        h('li', {}, 'Premium rewards at the tiers you reach'),
         h('li', {}, 'The Honor Roll Sash costume at tier 20')),
+      passPreviewNote(backend.passStatus().preview),
       h('p', {}, real ? 'Cancel anytime from this screen or the menu: Manage Pup Pass & receipts.' : 'Cancel anytime in Pup Pass settings — one tap.'),
       h('label', { class: 'consent', for: 'pass-agree' }, agree, h('span', {}, `I agree to be charged ${PRICE} every month until I cancel.`)),
       real
@@ -138,6 +148,7 @@ export function render(app) {
       h('div', { class: 'meter', role: 'progressbar', 'aria-label': 'Progress to the next tier', 'aria-valuemin': 0, 'aria-valuemax': PASS.pointsPerTier, 'aria-valuenow': intoTier },
         h('span', { style: `width:${(intoTier / PASS.pointsPerTier) * 100}%` })),
       h('p', { class: 'small muted' }, `Earn Paw Points just by playing, win or lose: ${PASS.points.first} for your first level each day, then ${PASS.points.each} per level (up to ${PASS.points.maxLevelsPerDay} levels a day; a level counts after ${PASS.points.minMoves} moves). Points start fresh each month.`),
+      passPreviewNote(status.preview),
       status.active
         ? h('div', { class: 'stack tight' },
           h('p', { class: 'pass-on' }, status.autoRenew ? `Pup Pass active · Renews ${formatLongDate(status.renewsOn)}` : `Pup Pass active · Ends ${formatLongDate(status.renewsOn)}`),
@@ -161,7 +172,7 @@ export function render(app) {
           h('h2', {}, "What's in the Pup Pass"),
           h('ul', { class: 'plain-list small' },
             h('li', {}, 'Unlimited lives in Academy and Summer Camp levels'),
-            h('li', {}, `Premium rewards on all ${PASS.tiers} tiers (Treats and boosters)`),
+            h('li', {}, 'Premium rewards at the tiers you reach (Treats and boosters)'),
             h('li', {}, 'The Honor Roll Sash costume at tier 20 — pictured on your pup')),
           h('p', { class: 'small muted' }, 'The Pup Pass never helps in the Weekly Challenge: competition runs use no lives or boosters, so everyone plays the same game. Nothing in the pass is a real-world prize.'))),
       h('div', { class: 'pass-facts' },

@@ -3,7 +3,7 @@
 
 import { dayKey, monthKey } from './time.js';
 import {
-  applyLevelResult, applyDailyOpen, claimMilestones, passActive, startPass, cancelPass, claimTier, tierReached, reportCard,
+  applyLevelResult, applyDailyOpen, claimMilestones, passActive, startPass, cancelPass, claimTier, tierReached, passPreview, reportCard,
 } from './progression.js';
 import {
   PACKS, ITEMS, BOOSTERS, COSTUMES, SETS, STARTER_PACK, EVENT, LIVES, COINS, SPENDING_LIMIT, PASS, SKINS, skinsOnSale,
@@ -535,7 +535,10 @@ export function createWallet({ storage, now }) {
 
     passStatus() {
       const p = state.pass;
-      return { active: passActive(state, now()), autoRenew: p.autoRenew, renewsOn: p.renewsOn, tier: tierReached(state, now()), points: p.points };
+      const tier = tierReached(state, now());
+      // This month's preview (19 Nov 2026): exactly passPreview at the wallet's clock, as the hub checks.
+      const preview = passPreview(p, now());
+      return { active: passActive(state, now()), autoRenew: p.autoRenew, renewsOn: p.renewsOn, tier, points: p.points, preview };
     },
 
     startPass() {

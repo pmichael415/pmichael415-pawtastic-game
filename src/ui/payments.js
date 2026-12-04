@@ -21,7 +21,7 @@ export const KINDS = {
 export const PRODUCTS = {
   ...Object.fromEntries(PACKS.map(p => [p.id, { title: `${p.treats} Treats`, usd: p.usd, kind: 'consumable', quantity: `${p.treats} Treats`, lines: [`${p.treats} Treats added to your balance (about ${(p.usd / p.treats * 100).toFixed(1)}¢ each)`] }])),
   starter: { title: 'Starter Pack', usd: STARTER_PACK.usd, kind: 'one-time', quantity: '1 pack, once per account', lines: [`${STARTER_PACK.treats} Treats`, '1 Shuffle, 1 Bone Bomb, 1 Bubble Blaster', 'Bandana costume'] },
-  pass: { title: 'Pup Pass', usd: PASS.usd, kind: 'subscription', quantity: '1 month, renews monthly', lines: ['Unlimited lives while active', 'Premium rewards on all 20 tiers', 'The Honor Roll Sash costume at tier 20', `${formatUsd(PASS.usd)} every month until you cancel`] },
+  pass: { title: 'Pup Pass', usd: PASS.usd, kind: 'subscription', quantity: '1 month, renews monthly', lines: ['Unlimited lives while active', 'Premium rewards at the tiers you reach', 'The Honor Roll Sash costume at tier 20', `${formatUsd(PASS.usd)} every month until you cancel`] },
 };
 
 export const REFUND_POLICY = 'Unspent purchased Treats can be refunded within 7 days. Purchases made by a child or by accident can be refunded too. Tell us which purchase and we will email you back.';

@@ -57,6 +57,8 @@ export function showSoundSheet(app) {
     isPublicSite(app.services.backend)
       ? h('button', { class: 'btn secondary block', type: 'button', onClick: () => { sheet.close(); app.go('rules'); } }, 'Game rules & privacy')
       : null,
+    // Game disclosures (owner, 11 Nov 2026, approved in Lovable).
+    h('a', { class: 'btn secondary block', href: 'https://pawtastic-graduation.lovable.app/disclosures', target: '_blank', rel: 'noopener' }, 'Game disclosures'),
     h('button', { class: 'btn block', type: 'button', onClick: () => sheet.close() }, 'Done'),
   ), { label: 'Sound and effects' });
 }
