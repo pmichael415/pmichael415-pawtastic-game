@@ -72,10 +72,14 @@ test('every API answer with serverNow sets the offset (phone 3 days ahead)', asy
 for (const [label, skew] of [['3 hours ahead', 3 * H], ['3 hours behind', -3 * H], ['6 days ahead', 6 * D], ['2 days behind', -2 * D], ['8 days ahead', 8 * D], ['9 days behind', -9 * D]]) {
   test(`phone ${label}: the chapter played, submitted and shown is the server's (Wed 18 Nov, chapter 2)`, async () => {
     const phone = await askAt('2026-11-18T15:00:00Z', skew);
-    if (Math.abs(skew) > 2 * D) assert.notEqual(weekKey(phone), '2026-11-16', 'the phone alone would pick another chapter');
-    assert.equal(compete.playWeek(serverNow(phone)), '2026-11-16');
-    assert.equal(compete.weekSeason(compete.playWeek(serverNow(phone))).chapter, 2);
-    assert.equal(season.seasonCountdown(compete.weekSeason('2026-11-16'), serverNow(phone)), 'Season ends in 17d 13h', 'counted down by the server clock');
+    // The phone's own clock is the test's, not today's date (this test failed once the real date passed 4 Dec 2026).
+    const realNow = Date.now; Date.now = () => phone;
+    try {
+      if (Math.abs(skew) > 2 * D) assert.notEqual(weekKey(phone), '2026-11-16', 'the phone alone would pick another chapter');
+      assert.equal(compete.playWeek(serverNow(phone)), '2026-11-16');
+      assert.equal(compete.weekSeason(compete.playWeek(serverNow(phone))).chapter, 2);
+      assert.equal(season.seasonCountdown(compete.weekSeason('2026-11-16'), serverNow(phone)), 'Season ends in 17d 13h', 'counted down by the server clock');
+    } finally { Date.now = realNow; }
   });
 }
 

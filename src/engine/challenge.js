@@ -109,6 +109,8 @@ export const isWeekKey = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.tes
  */
 export const SEASONS = Object.freeze([
   Object.freeze({ id: 's1', name: 'Season 1: Top Dog', weeks: Object.freeze(['2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30']), endsAt: '2026-12-06T04:59:59.999Z' }), // Sat 5 Dec, 11:59:59 pm New York
+  // Owner, 3 Dec 2026: "Snow Pups, 7 Dec – 2 Jan" (monthly seasons from December), the same prizes as Season 1.
+  Object.freeze({ id: 's2', name: 'Season 2: Snow Pups', weeks: Object.freeze(['2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28']), endsAt: '2027-01-03T04:59:59.999Z' }), // Sat 2 Jan, 11:59:59 pm New York
 ]);
 
 /** The season a week (Monday key) belongs to, or null. */

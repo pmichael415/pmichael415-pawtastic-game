@@ -33,7 +33,7 @@ const WEEKLY_PRIZE_RULES = "To be ranked you sign in and pick your PAWtastic (Ha
 const CH4 = '2026-12-03T15:00:00Z'; // Thu 3 Dec: chapter 4, which ends Saturday
 const AFTER = '2026-12-06T05:06:00Z'; // Sun 6 Dec, 12:06 am: the season ended 6 minutes ago
 const BEFORE = '2026-11-05T15:00:00Z'; // the week before the season
-const NEXT_WEEK = '2026-12-09T15:00:00Z'; // the week after the season
+const NEXT_WEEK = '2027-01-13T15:00:00Z'; // a week after the seasons (Season 2: Snow Pups runs 7 Dec – 2 Jan)
 
 async function closeSheets(page) {
   for (let i = 0; i < 8; i++) {

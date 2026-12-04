@@ -5,7 +5,7 @@
 // nothing here can be bought. The season comes from the server's answer; until it answers, from the engine's
 // SEASONS constant (the server bundles the same file, so they agree).
 
-import { seasonFor, chapterOf, seasonEndsAt } from '../engine/challenge.js';
+import { SEASONS, seasonFor, chapterOf, seasonEndsAt } from '../engine/challenge.js';
 import { LOCATIONS } from '../engine/levels.js';
 import { serverNow } from '../net/server-clock.js';
 
@@ -26,6 +26,25 @@ export const SEASON_TEXT = {
 // The rules page's Season 1: Top Dog paragraph, exactly as the owner approved it (shown during the season, in place of
 // the ordinary weekly-prize paragraph).
 export const SEASON_1_RULES = "Season 1: Top Dog runs from Mon 9 Nov 2026, 12:00 am, to Sat 5 Dec 2026, 11:59 pm (New York), in four chapters. Your best score in each chapter is added up to make your season score; a chapter you don't play adds nothing. No purchase necessary, and buying anything never helps. No weekly prizes are given during the season. When it ends, the top 3 players at each location by season score win the season's prizes shown in the game, for one dog. Your location is the one of your first run in the season. Ties go to whoever reached their latest counted score first. The team bar compares the average of each location's top 10 season scores; it wins no PAWtastic prize.";
+
+const CHAPTER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+const shortDate = (ms, timeZone) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+  return `${p.weekday} ${p.day} ${p.month} ${p.year}`;
+};
+/**
+ * The rules paragraph for a season (owner, 3 Dec 2026: Season 2 keeps Season 1's rules): the approved Season 1 wording
+ * with the season's own name, first Monday, last Saturday and number of chapters. Season 1 gives SEASON_1_RULES word
+ * for word. null for a season this game doesn't know.
+ */
+export function seasonRules(season) {
+  const s = SEASONS.find(x => x.id === season?.id);
+  if (!s) return null;
+  return SEASON_1_RULES.replace('Season 1: Top Dog', s.name)
+    .replace('Mon 9 Nov 2026', shortDate(Date.parse(`${s.weeks[0]}T12:00:00Z`), 'UTC'))
+    .replace('Sat 5 Dec 2026', shortDate(Date.parse(s.endsAt), 'America/New_York'))
+    .replace('in four chapters', `in ${CHAPTER_WORDS[s.weeks.length] ?? s.weeks.length} chapters`);
+}
 export const TEAM_BAR_NOTE = "The average of each team's top 10 season scores, so a busier location doesn't win by size.";
 
 const goodLineup = v => Array.isArray(v) && v.length === 3 && v.every((p, i) => p && p.rank === i + 1 && typeof p.label === 'string' && p.label.length >= 3 && p.label.length <= 80);

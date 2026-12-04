@@ -9,7 +9,7 @@ import { isPublicSite } from '../../backend/local.js';
 import { REFUND_POLICY } from '../payments.js';
 import { PASS, formatUsd } from '../../economy/catalog.js';
 import { playWeek, serverWeekKnown, loadWeekPrizes } from '../compete.js';
-import { seasonOf, SEASON_1_RULES } from '../season.js';
+import { seasonOf, seasonRules } from '../season.js';
 
 const SITE_URL = 'https://pawtasticacademy.com';
 // The player counter (src/net/player-count.js).
@@ -70,7 +70,7 @@ const WEEKLY_PRIZE_TERMS = "To be ranked you sign in and pick your PAWtastic (Ha
 export function competeTerms(week = playWeek()) {
   const season = seasonOf(week);
   return [
-    ...(season ? [h('h2', {}, season.name), h('p', {}, SEASON_1_RULES)] : []),
+    ...(season ? [h('h2', {}, season.name), ...(seasonRules(season) ? [h('p', {}, seasonRules(season))] : [])] : []),
     h('h2', {}, 'Weekly Challenge and leaderboards'),
     h('p', {}, 'No purchase necessary. Every week (Monday 12:00 am to Sunday 11:59 pm, New York time) everyone plays the same Weekly Challenge board with 25 moves. Boosters and extra moves cannot be used, and tries are free, so buying anything never helps. Your best score of the week counts.'),
     season ? null : h('p', {}, WEEKLY_PRIZE_TERMS),

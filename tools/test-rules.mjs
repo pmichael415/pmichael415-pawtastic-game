@@ -45,7 +45,7 @@ for (const week of ['2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30']) {
   });
 }
 
-for (const week of ['2026-11-02', '2026-12-07', '2027-01-04']) {
+for (const week of ['2026-11-02', '2027-01-11', '2027-01-04']) { // 7 Dec is Season 2 now (owner, 3 Dec)
   test(`outside the season (week of ${week}): the weekly-prize paragraph unchanged, no season paragraph`, () => {
     const ps = paragraphs(week);
     assert.equal(ps.filter(p => p === WEEKLY_PRIZES).length, 1);

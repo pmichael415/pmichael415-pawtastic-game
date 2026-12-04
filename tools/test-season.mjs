@@ -8,7 +8,7 @@ import { SEASONS, seasonFor, chapterOf, seasonEndsAt, playEndsAt, weekKey, weekE
 const ny = ms => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' }).format(new Date(ms));
 
 test('Season 1 is the constant the owner approved', () => {
-  assert.equal(SEASONS.length, 1);
+  assert.equal(SEASONS.length, 2);
   assert.deepEqual(SEASONS[0], { id: 's1', name: 'Season 1: Top Dog', weeks: ['2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'], endsAt: '2026-12-06T04:59:59.999Z' });
   assert.equal(Object.isFrozen(SEASONS) && Object.isFrozen(SEASONS[0]) && Object.isFrozen(SEASONS[0].weeks), true, 'nobody can change the season at run time');
 });
@@ -18,7 +18,7 @@ test('seasonFor and chapterOf: the four chapters are ordinary weeks', () => {
     assert.equal(seasonFor(w), SEASONS[0]);
     assert.equal(chapterOf(w), i + 1);
   }
-  for (const w of ['2026-11-02', '2026-12-07', '2026-10-26', 'nonsense', null]) {
+  for (const w of ['2026-11-02', '2027-01-11', '2026-10-26', 'nonsense', null]) {
     assert.equal(seasonFor(w), null, `${w} is outside the season`);
     assert.equal(chapterOf(w), null);
   }
@@ -37,7 +37,7 @@ test('the season ends Sat 5 Dec at 11:59:59 pm New York: chapter 4 ends Saturday
   assert.equal(playEndsAt('2026-11-30'), end, 'the last chapter stops at the season end');
   assert.ok(playEndsAt('2026-11-30') < weekEndsAt('2026-11-30'));
   for (const w of ['2026-11-09', '2026-11-16', '2026-11-23']) assert.equal(playEndsAt(w), weekEndsAt(w), 'the other chapters end on Monday like weeks');
-  for (const w of ['2026-11-02', '2026-12-07']) assert.equal(playEndsAt(w), weekEndsAt(w), 'weeks outside the season are unchanged');
+  for (const w of ['2026-11-02', '2027-01-11']) assert.equal(playEndsAt(w), weekEndsAt(w), 'weeks outside the season are unchanged');
   assert.equal(nextWeek('2026-11-30'), '2026-12-07');
 });
 
@@ -57,7 +57,7 @@ test('the season shown: the server\'s answer for this week, else the engine\'s c
   assert.equal(ui.seasonOf('2026-11-02', { week: '2026-11-02', season: null }, IN_CH2), null, 'the server says no season');
   assert.equal(ui.seasonOf('2026-11-16', { week: '2026-11-16', season: { id: 's1', chapter: 'x' } }, IN_CH2), null, 'a malformed answer is not shown');
   assert.deepEqual(ui.seasonOf('2026-11-23', { week: '2026-11-16', season: SERVER_SEASON }, IN_CH2), { id: 's1', name: 'Season 1: Top Dog', chapter: 3, chapters: 4, endsAt: '2026-12-06T04:59:59.999Z', ended: false, prizes: null, prizesConfirmed: false, status: null, fromServer: false }, 'until the server answers for this week');
-  assert.equal(ui.seasonOf('2026-12-07', null, IN_CH2), null);
+  assert.equal(ui.seasonOf('2027-01-11', null, IN_CH2), null);
   assert.equal(ui.seasonOf('2026-11-30', null, Date.parse('2026-12-06T06:00:00Z')).ended, true);
 });
 
@@ -163,4 +163,28 @@ test('team bar: the leader is decided on the unrounded averages, equal averages 
   assert.equal(ui.teamBar({ hawthorne: { average: '7000.25' }, hillsdale: { average: 7000.25 } }).label, 'Tied', 'a number sent as text is the same number');
   assert.deepEqual(ui.teamBar({ hawthorne: { average: 1000.5 }, hillsdale: { average: 3001.5 } }).sides.map(s => s.share), [25, 75], 'the bar splits on the unrounded averages');
   assert.equal(ui.teamBar(undefined).label, 'Tied');
+});
+
+// Season 2 (owner, 3 Dec 2026: "Snow Pups, 7 Dec – 2 Jan", four chapters, the same prizes as Season 1).
+test('Season 2: Snow Pups runs Mon 7 Dec – Sat 2 Jan 11:59:59 pm New York, four chapters', () => {
+  assert.deepEqual(SEASONS[1], { id: 's2', name: 'Season 2: Snow Pups', weeks: ['2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28'], endsAt: '2027-01-03T04:59:59.999Z' });
+  assert.equal(seasonFor('2026-12-07')?.id, 's2');
+  assert.equal(chapterOf('2026-12-07'), 1);
+  assert.equal(chapterOf('2026-12-28'), 4);
+  assert.equal(seasonFor('2027-01-04'), null); // after Season 2: back to the plain Weekly Challenge until Season 3
+  assert.equal(ny(seasonEndsAt('s2')), 'Sat, Jan 2, 11:59:59 PM');
+  assert.equal(playEndsAt('2026-12-28'), seasonEndsAt('s2')); // the last chapter stops Saturday night
+  assert.equal(weekKey(Date.parse('2026-12-07T15:00:00Z')), '2026-12-07');
+  assert.equal(nextWeek('2026-11-30'), '2026-12-07'); // Season 2 starts the Monday after Season 1
+  assert.equal(seasonFor('2026-11-30')?.id, 's1');
+});
+
+test('the rules paragraph follows the season: Season 1 word for word as approved, Season 2 with its own name, dates and chapters', async () => {
+  const ui = await import('../src/ui/season.js');
+  assert.equal(ui.seasonRules(SEASONS[0]), ui.SEASON_1_RULES);
+  const s2 = ui.seasonRules({ id: 's2', name: 'Season 2: Snow Pups' });
+  assert.ok(s2.startsWith('Season 2: Snow Pups runs from Mon 7 Dec 2026, 12:00 am, to Sat 2 Jan 2027, 11:59 pm (New York), in four chapters. '), s2.slice(0, 140));
+  assert.doesNotMatch(s2, /Season 1|Top Dog|9 Nov|5 Dec/);
+  assert.equal(s2.slice(s2.indexOf('in four chapters.')), ui.SEASON_1_RULES.slice(ui.SEASON_1_RULES.indexOf('in four chapters.'))); // the rest is the approved wording
+  assert.equal(ui.seasonRules({ id: 'nope', name: 'x' }), null);
 });
