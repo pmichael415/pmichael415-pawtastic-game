@@ -54,6 +54,22 @@ async function closeSheets(page) {
   check(!/Season 1/.test(card), 'map: nothing says Season 1');
   if (shots) await page.locator('.weekly-card').screenshot({ path: `${shots}/season2-map-card.png` });
 
+  // Season 2 skins in the Shop (owner, 4 Dec 2026): three Snow Pups skins, bought with Treats, worn at once.
+  await page.evaluate(() => { const w = JSON.parse(localStorage.getItem('pawtastic-gd-wallet-v1')); w.treats.free = 250; localStorage.setItem('pawtastic-gd-wallet-v1', JSON.stringify(w)); });
+  await page.goto(GAME, { waitUntil: 'networkidle' }); await closeSheets(page);
+  await page.click('button:has-text("Shop")', { force: true }); await page.waitForTimeout(800);
+  const shop = await page.innerText('body');
+  const ids = await page.$$eval('.skin-item', els => els.map(e => e.getAttribute('data-skin')));
+  check(/Season 2 skins/.test(shop) && /Sold during Season 2, until Sat 2 Jan\. Yours to keep\./.test(shop) && !/Season 1 skins/.test(shop), 'Shop: "Season 2 skins", sold until Sat 2 Jan');
+  check(ids.join('|') === 's2-hot-cocoa|s2-frost-flyer|s2-snow-pup-legend', 'Shop: Hot Cocoa, Frost Flyer, Snow Pup Legend', ids.join('|'));
+  if (shots) await page.locator('.skin-item').first().locator('xpath=ancestor::section[1]').screenshot({ path: `${shots}/season2-skins-shop.png` }).catch(() => {});
+  await page.click('.skin-item[data-skin="s2-hot-cocoa"]');
+  await page.click('.sheet button:text-is("Confirm")'); await page.waitForTimeout(900);
+  const w = await page.evaluate(() => JSON.parse(localStorage.getItem('pawtastic-gd-wallet-v1')));
+  const pup = await page.evaluate(() => JSON.parse(localStorage.getItem('pawtastic-my-pup-v1') ?? 'null'));
+  check(w.inventory.skin === 's2-hot-cocoa' && w.treats.free === 150 && pup?.skin === 's2-hot-cocoa', 'bought Hot Cocoa for 100 Treats, worn at once, picture published for the hub', JSON.stringify({ skin: w.inventory.skin, free: w.treats.free, pup: pup?.skin }));
+  await page.goto(GAME, { waitUntil: 'networkidle' }); await closeSheets(page);
+
   await page.click('button[aria-label="Sound and effects"]', { force: true });
   await page.waitForTimeout(300);
   await page.click('.sheet button:text-is("Game rules & privacy")');

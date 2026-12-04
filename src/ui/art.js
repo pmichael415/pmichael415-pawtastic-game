@@ -170,6 +170,9 @@ const star = (x, y, r, fill, stroke) => {
 };
 const sparkle = (x, y, r) => `<path d="M${x} ${y - r} Q${x + r * 0.2} ${y - r * 0.2} ${x + r} ${y} Q${x + r * 0.2} ${y + r * 0.2} ${x} ${y + r} Q${x - r * 0.2} ${y + r * 0.2} ${x - r} ${y} Q${x - r * 0.2} ${y - r * 0.2} ${x} ${y - r} Z" fill="#FFFFFF" opacity="0.9"/>`;
 const PURPLE = '#6B3FC4';
+const marshmallow = (x, y) => `<rect x="${x - 6}" y="${y - 5}" width="12" height="10" rx="3" fill="#FFFDF8" stroke="#E7DCCB" stroke-width="1.5"/>`;
+const snowDot = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFFFFF" opacity="0.9"/>`;
+const ICE = '#5FB4E6', ICE_DEEP = '#2F7FB8';
 const SKIN_ART = {
   's1-snow-day': {
     pattern: snowflake(66, 74, 7) + snowflake(134, 72, 7) + snowflake(60, 186, 6) + snowflake(142, 188, 6),
@@ -185,6 +188,22 @@ const SKIN_ART = {
     pattern: sparkle(70, 70, 8) + sparkle(134, 186, 7) + sparkle(64, 184, 5),
     neck: `<path d="M70 148 L100 176 L130 148" fill="none" stroke="${PURPLE}" stroke-width="10"/><circle cx="100" cy="184" r="14" fill="${GOLD}" stroke="#B88A0F" stroke-width="3"/>${star(100, 184, 7, '#FFFFFF')}`,
     head: `<path d="M66 54 L70 20 L85 38 L100 12 L115 38 L130 20 L134 54 Z" fill="${GOLD}" stroke="#B88A0F" stroke-width="3"/><circle cx="85" cy="44" r="4" fill="${PURPLE}"/><circle cx="100" cy="40" r="5" fill="${PURPLE}"/><circle cx="115" cy="44" r="4" fill="${PURPLE}"/>`,
+  },
+  // Season 2: Snow Pups (owner, 4 Dec 2026).
+  's2-hot-cocoa': {
+    pattern: marshmallow(68, 76) + marshmallow(132, 74) + marshmallow(62, 186) + marshmallow(140, 188),
+    neck: `<path d="M54 152 C70 172 130 172 146 152" stroke="#C8423B" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="100" cy="171" r="6" fill="#FFFDF8" stroke="#E7DCCB" stroke-width="2"/>`,
+    head: `<path d="M56 66 C56 26 144 26 144 66 Z" fill="#C8423B" stroke="#8E2B26" stroke-width="3"/><path d="M54 60 H146 V72 H54 Z" fill="#FFFDF8" stroke="#8E2B26" stroke-width="3"/><path d="M76 56 C80 44 86 38 94 34 M108 34 C116 38 122 44 124 56" stroke="#FFFDF8" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="100" cy="22" r="11" fill="#FFFDF8" stroke="#8E2B26" stroke-width="3"/>`,
+  },
+  's2-frost-flyer': {
+    pattern: snowDot(62, 70, 4) + snowDot(80, 58, 3) + snowDot(138, 66, 4) + snowDot(122, 54, 3) + snowDot(58, 190, 3) + snowDot(146, 186, 4),
+    neck: `<path d="M40 152 C58 186 142 186 160 152 L166 198 H34 Z" fill="#F08A24" stroke="#B85F10" stroke-width="3"/><path d="M38 170 H162 M36 186 H164" stroke="#D9731A" stroke-width="3"/><path d="M100 160 V198" stroke="#5A3A10" stroke-width="3"/><circle cx="100" cy="166" r="3.5" fill="#5A3A10"/>`,
+    head: '',
+  },
+  's2-snow-pup-legend': {
+    pattern: star(70, 72, 7, ICE) + star(132, 70, 6, ICE) + star(64, 186, 5, ICE) + star(140, 188, 6, ICE),
+    neck: `<path d="M44 150 C30 168 26 190 30 200 H170 C174 190 170 168 156 150 C138 172 62 172 44 150 Z" fill="#7FC8F0" stroke="${ICE_DEEP}" stroke-width="3"/><circle cx="100" cy="166" r="8" fill="#FFFFFF" stroke="${ICE_DEEP}" stroke-width="3"/>`,
+    head: `<path d="M64 56 L70 22 L84 40 L92 12 L100 34 L108 12 L116 40 L130 22 L136 56 Z" fill="#D8F0FC" stroke="${ICE_DEEP}" stroke-width="3"/><path d="M92 14 L96 32 M108 14 L104 32" stroke="#FFFFFF" stroke-width="2"/><circle cx="100" cy="46" r="5" fill="${ICE}"/>`,
   },
 };
 

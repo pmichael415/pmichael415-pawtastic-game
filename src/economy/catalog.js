@@ -67,9 +67,13 @@ export const SKINS = [
   { id: 's1-snow-day', name: 'Snow Day', season: 's1', price: 100, coat: '#EEF2F7', pattern: 'snowflakes', piece: 'earmuffs' },
   { id: 's1-varsity-star', name: 'Varsity Star', season: 's1', price: 120, coat: '#1F4FB8', pattern: 'star', piece: 'letter-sweater' },
   { id: 's1-top-dog', name: 'Top Dog Legend', season: 's1', price: 200, coat: '#E2B33C', pattern: 'shine', piece: 'crown' },
+  // Season 2: Snow Pups (owner, 4 Dec 2026: "Yes, make them", the same prices), sold Mon 7 Dec – Sat 2 Jan.
+  { id: 's2-hot-cocoa', name: 'Hot Cocoa', season: 's2', price: 100, coat: '#7B4A2E', pattern: 'marshmallows', piece: 'knit-beanie' },
+  { id: 's2-frost-flyer', name: 'Frost Flyer', season: 's2', price: 120, coat: '#A9CBEA', pattern: 'snowfall', piece: 'puffer-vest' },
+  { id: 's2-snow-pup-legend', name: 'Snow Pup Legend', season: 's2', price: 200, coat: '#F4F8FD', pattern: 'ice-stars', piece: 'ice-crown' },
 ];
 
-/** The skins sold at a moment: those of the season running then (Season 1: 9 Nov - 5 Dec 2026, New York). */
+/** The skins sold at a moment: those of the season running then (Season 1: 9 Nov - 5 Dec 2026; Season 2: 7 Dec - 2 Jan). */
 export function skinsOnSale(nowMs) {
   const s = seasonFor(weekKey(nowMs));
   if (!s || nowMs > seasonEndsAt(s)) return [];

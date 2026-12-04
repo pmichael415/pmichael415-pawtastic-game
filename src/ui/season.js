@@ -90,6 +90,17 @@ export function endDay(iso) {
   return `${p.weekday} ${p.day} ${p.month}`;
 }
 
+/**
+ * The Shop's words for a season's skins (owner, 4 Dec 2026: skins every season): "Season 2 skins", when they are sold
+ * until, and the plain message once they no longer are. Season 1 gives its original words.
+ */
+export function skinSaleText(seasonId) {
+  const s = SEASONS.find(x => x.id === seasonId);
+  if (!s) return { title: 'Season skins', on: 'Sold during their season. Yours to keep.', over: 'That skin was sold during its season. The ones you bought are yours to keep.' };
+  const label = s.name.split(':')[0], until = endDay(s.endsAt);
+  return { title: `${label} skins`, on: `Sold during ${label}, until ${until}. Yours to keep.`, over: `${label} skins were sold until ${until}. The ones you bought are yours to keep.` };
+}
+
 /** "3d 4h", or "5h 12m" in the last day. */
 export function fmtLeft(ms) {
   const hours = Math.max(0, Math.floor(ms / 3600000));

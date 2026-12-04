@@ -16,8 +16,13 @@ function wallet(t = IN_SEASON, treats = 300, extra = {}) {
   return { w, at: ms => { now = ms; }, saved: () => saved };
 }
 
-test('Season 1 has three skins, priced in Treats', () => {
-  assert.deepEqual(SKINS.map(s => [s.id, s.price, s.season]), [['s1-snow-day', 100, 's1'], ['s1-varsity-star', 120, 's1'], ['s1-top-dog', 200, 's1']]);
+test('Season 1 and Season 2 each have three skins, priced in Treats', () => {
+  assert.deepEqual(SKINS.map(s => [s.id, s.price, s.season]), [
+    ['s1-snow-day', 100, 's1'], ['s1-varsity-star', 120, 's1'], ['s1-top-dog', 200, 's1'],
+    // Season 2: Snow Pups (owner, 4 Dec 2026: "Yes, make them", the same prices).
+    ['s2-hot-cocoa', 100, 's2'], ['s2-frost-flyer', 120, 's2'], ['s2-snow-pup-legend', 200, 's2'],
+  ]);
+  assert.deepEqual(SKINS.filter(s => s.season === 's2').map(s => s.name), ['Hot Cocoa', 'Frost Flyer', 'Snow Pup Legend']);
   for (const s of SKINS) assert.ok(s.name && s.coat && s.pattern && s.piece, s.id);
 });
 
@@ -64,8 +69,10 @@ test('a saved wallet keeps only known skins, and the worn skin only if owned', (
 test('skinsOnSale lists the current season\'s skins only while it runs', async () => {
   const { skinsOnSale } = await import('../src/economy/catalog.js');
   assert.deepEqual(skinsOnSale(IN_SEASON).map(s => s.id), ['s1-snow-day', 's1-varsity-star', 's1-top-dog']);
-  assert.deepEqual(skinsOnSale(AFTER), []);
+  assert.deepEqual(skinsOnSale(Date.parse('2026-12-06T17:00:00Z')), []); // Sunday 6 Dec, between the seasons
   assert.deepEqual(skinsOnSale(Date.parse('2026-11-01T17:00:00Z')), []); // before the season
+  assert.deepEqual(skinsOnSale(Date.parse('2026-12-09T15:00:00Z')).map(s => s.id), ['s2-hot-cocoa', 's2-frost-flyer', 's2-snow-pup-legend']);
+  assert.deepEqual(skinsOnSale(Date.parse('2027-01-03T05:00:00Z')), []); // Season 2 over (Sat 2 Jan, 11:59 pm)
 });
 
 // The skin is the whole look: its coat, its pattern and its signature piece; a costume waits underneath.
@@ -119,7 +126,7 @@ test('buySkin follows the clock it is given (the server\'s), not the phone\'s', 
 test('a skin that is no longer sold has a plain message', async () => {
   const { errorText } = await import('../src/ui/screens/shop.js').catch(() => ({}));
   if (!errorText) return; // the shop module needs a browser; covered in e2e-skins
-  assert.match(errorText('not-on-sale'), /Season 1 skins were sold until Sat 5 Dec/);
+  assert.match(errorText('not-on-sale'), /sold during its season\. The ones you bought are yours to keep/); // the Shop names the season: skinSaleText
 });
 
 test('every change to the dog\'s look is published right away by the local game', async () => {
@@ -142,4 +149,29 @@ test('the game publishes the dog for the hub only in the public game, never in t
   const { pupPublisher } = await import('../src/ui/look.js');
   assert.equal(typeof pupPublisher({ serverMode: false }), 'function');
   assert.equal(pupPublisher({ serverMode: true }), null);
+});
+
+// Season 2 (owner, 4 Dec 2026).
+test('Season 2 skins are sold only during Season 2, and the Shop names the season and its last day', async () => {
+  const { w, at } = wallet(Date.parse('2026-12-09T15:00:00Z'));
+  assert.deepEqual(w.buySkin('s1-snow-day'), { ok: false, error: 'not-on-sale' }); // Season 1's are gone
+  assert.deepEqual(w.buySkin('s2-hot-cocoa'), { ok: true });
+  at(Date.parse('2027-01-03T05:00:00Z'));
+  assert.deepEqual(w.buySkin('s2-frost-flyer'), { ok: false, error: 'not-on-sale' });
+  assert.deepEqual(w.wearSkin('s2-hot-cocoa'), { ok: true }); // kept forever
+  const { skinSaleText } = await import('../src/ui/season.js');
+  assert.deepEqual(skinSaleText('s1'), { title: 'Season 1 skins', on: 'Sold during Season 1, until Sat 5 Dec. Yours to keep.', over: 'Season 1 skins were sold until Sat 5 Dec. The ones you bought are yours to keep.' });
+  assert.deepEqual(skinSaleText('s2'), { title: 'Season 2 skins', on: 'Sold during Season 2, until Sat 2 Jan. Yours to keep.', over: 'Season 2 skins were sold until Sat 2 Jan. The ones you bought are yours to keep.' });
+});
+
+test('every Season 2 skin is drawn as one plain picture: its own coat, piece and pattern, nothing a hub could not show', async () => {
+  const { dogSVG } = await import('../src/ui/art.js');
+  assert.equal(SKINS.filter(k => k.season === 's2').length, 3);
+  for (const s of SKINS.filter(k => k.season === 's2')) {
+    const out = dogSVG({ breed: 'husky', coat: '#123456', costume: 'bandana', skin: s.id, label: 'Biscuit' });
+    assert.ok(out.includes(s.coat) && out.includes(`data-skin="${s.id}"`) && out.includes(`data-skin-pattern="${s.id}"`), s.id);
+    assert.ok(!out.includes('#123456') && !out.includes('data-costume'), s.id);
+    assert.doesNotMatch(out, /<script|<style|<image|<use[\s>]|<a[\s>]|href\s*=|\son[a-z]+\s*=|javascript:|url\(|<!|foreignObject/i);
+    assert.ok(out.length < 24 * 1024, s.id);
+  }
 });

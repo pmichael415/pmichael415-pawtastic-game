@@ -17,6 +17,7 @@ import {
 } from '../../economy/catalog.js';
 import { formatLongDate as longDate } from '../../economy/time.js';
 import { dayKey, formatLongDate } from '../../economy/time.js';
+import { skinSaleText } from '../season.js';
 import { failureText } from '../failure.js';
 import { treatPrice } from '../prices.js';
 
@@ -24,7 +25,7 @@ const ERRORS = {
   insufficient: 'Not enough Treats — get more in Treat packs.',
   'lives-full': 'Your lives are already full.',
   owned: 'You already own this.',
-  'not-on-sale': 'Season 1 skins were sold until Sat 5 Dec. The ones you bought are yours to keep.',
+  'not-on-sale': 'That skin was sold during its season. The ones you bought are yours to keep.', // the skin's own season: skinSaleText
   'event-over': `${EVENT.name} has ended.`,
   'min-20': `Convert at least ${COINS.min} Reward Coins.`,
   'not-enough-coins': "You don't have that many Reward Coins.",
@@ -101,6 +102,7 @@ export function render(app) {
     if (backend.balance().total < k.price) { app.toast(errorText('insufficient')); return; }
     if (!(await confirmTreatSpend(app, { title: `${k.name} skin`, treats: k.price }))) return;
     const res = await backend.buySkin(k.id);
+    if (!res.ok && res.error === 'not-on-sale') { app.toast(skinSaleText(k.season).over); return; }
     if (res.ok) await backend.wearSkin(k.id);
     if (res.ok) publishMyPup(backend.state());
     done(res, `${k.name} is on! Change it any time in the Closet.`);
@@ -206,8 +208,9 @@ export function render(app) {
 
     const skinSale = typeof backend.buySkin === 'function' ? skinsOnSale(serverNow()) : [];
     const ownedSkins = new Set(state.inventory.skins ?? []);
-    const skins = skinSale.length ? section('Season 1 skins',
-      h('p', { class: 'small' }, "Your dog's whole look, in every PAWtastic game. Sold during Season 1, until Sat 5 Dec. Yours to keep."),
+    const sale = skinSale.length ? skinSaleText(skinSale[0].season) : null; // "Season 2 skins", sold until Sat 2 Jan
+    const skins = skinSale.length ? section(sale.title,
+      h('p', { class: 'small' }, `Your dog's whole look, in every PAWtastic game. ${sale.on}`),
       h('div', { class: 'shop-grid' }, skinSale.map(k => {
         const has = ownedSkins.has(k.id);
         return h('button', { class: `shop-item skin-item${has ? ' owned' : ''}`, type: 'button', disabled: has, 'data-skin': k.id, onClick: () => { app.services.measure?.track('product_previewed', { item: k.id }); buySkin(k); } },
